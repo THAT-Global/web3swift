@@ -175,5 +175,15 @@ extension EthereumAddress: CustomStringConvertible {
 }
 
 extension EthereumAddress {
-    public var normalizedAddress: String { address.lowercased() }
+    /// The address in lower case with its `0x` prefix: `address.lowercased()`, without the checksum `address` works out
+    /// first (a keccak-256 of the address and a walk of the string) only for this to lower-case it. Callers use it as a
+    /// key and to compare, many times a pass over a roster, so it costs a lower-casing and nothing more. Equal to
+    /// `address.lowercased()` for every address that one answers (`NormalizedAddressTests`); for a string the checksum
+    /// cannot take (not ASCII, longer than its hash) that one traps, and this answers the lower-cased string.
+    public var normalizedAddress: String {
+        switch type {
+        case .normal: return "0x" + _address.lowercased().stripHexPrefix()
+        case .contractDeployment: return "0x"
+        }
+    }
 }
