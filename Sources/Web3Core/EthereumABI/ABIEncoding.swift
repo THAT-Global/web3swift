@@ -251,13 +251,9 @@ public struct ABIEncoder {
                 return data.setLengthRight(32)
             case .string:
                 if let string = value as? String {
-                    var dataGuess: Data?
-                    if string.hasHexPrefix() {
-                        dataGuess = Data.fromHex(string.lowercased().stripHexPrefix())
-                    } else {
-                        dataGuess = string.data(using: .utf8)
-                    }
-                    guard let data = dataGuess else {break}
+                    // A `string` is its own UTF-8, whatever it says. One that began "0x" was read as hex: an address typed into a text was
+                    // encoded as its 20 bytes, and "0x" before anything else could not be encoded at all. Bytes are `bytes`.
+                    let data = Data(string.utf8)
                     let minLength = ((data.count + 31) / 32)*32
                     guard let paddedData = data.setLengthRight(UInt64(minLength)) else {break}
                     let length = BigUInt(data.count)
